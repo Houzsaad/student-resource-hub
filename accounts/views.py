@@ -5,8 +5,6 @@ from rest_framework import permissions, status
 from django.contrib.auth.password_validation import validate_password
 from django.core.exceptions import ValidationError
 
-
-# accounts/views.py
 from django.contrib.auth.tokens import PasswordResetTokenGenerator
 from django.utils.encoding import force_bytes
 from django.utils.http import urlsafe_base64_encode
@@ -26,7 +24,31 @@ token_generator = PasswordResetTokenGenerator()
 
 import resend
 
+
+import cloudinary
+
+from rest_framework import generics, permissions
+from rest_framework_simplejwt.views import TokenObtainPairView
+from django.contrib.auth import get_user_model
+from .serializers import RegisterSerializer, UserSerializer, ProfileSerializer
+
 resend.api_key = settings.RESEND_API_KEY
+
+class RegisterView(generics.CreateAPIView):
+    queryset = User.objects.all()
+    serializer_class = RegisterSerializer
+    permission_classes = [permissions.AllowAny]
+
+class ProfileView(generics.RetrieveUpdateAPIView):
+    serializer_class = ProfileSerializer
+    permission_classes = [permissions.IsAuthenticated]
+
+    def get_object(self):
+        return self.request.user
+    
+class LoginView(TokenObtainPairView):
+    permission_classes = [permissions.AllowAny]
+
 
 class RequestPasswordResetView(APIView):
     permission_classes = []
@@ -149,31 +171,3 @@ class ChangePasswordView(APIView):
         request.user.save()
 
         return Response({"message": "Password changed successfully."})
-
-
-
-
-
-import cloudinary
-
-from rest_framework import generics, permissions
-from rest_framework_simplejwt.views import TokenObtainPairView
-from django.contrib.auth import get_user_model
-from .serializers import RegisterSerializer, UserSerializer, ProfileSerializer
-
-User = get_user_model()
-
-class RegisterView(generics.CreateAPIView):
-    queryset = User.objects.all()
-    serializer_class = RegisterSerializer
-    permission_classes = [permissions.AllowAny]
-
-class ProfileView(generics.RetrieveUpdateAPIView):
-    serializer_class = ProfileSerializer
-    permission_classes = [permissions.IsAuthenticated]
-
-    def get_object(self):
-        return self.request.user
-    
-class LoginView(TokenObtainPairView):
-    permission_classes = [permissions.AllowAny]
