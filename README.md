@@ -135,7 +135,7 @@ python manage.py runserver
 
 ## Author
 
-**Huzaifa Sa'ad** — Self-taught fullstack developer
+**Huzaifa Sa'ad** — Self-taught backend developer
 
 **GitHub**: [Houzsaad](https://github.com/Houzsaad)
 
